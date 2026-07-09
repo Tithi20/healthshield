@@ -1,0 +1,981 @@
+// ── Design tokens ─────────────────────────────────────────────────────────────
+$blue: #3b82f6;
+$dark: #1e3a5f;
+$green: #16a34a;
+$red: #ef4444;
+$amber: #d97706;
+$light: #eef6ff;
+$border: rgba(200, 220, 255, 0.6);
+
+// ════════════════════════════════════════════════════════════════════════════
+// UPLOAD VIEW — centred, half-screen width card
+// ════════════════════════════════════════════════════════════════════════════
+.upload-view {
+  // Fill the main-content area (which already has padding: 24px from shell)
+  // We need to undo that padding here so we can truly centre
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 58px - 48px); // minus navbar and 2×24 padding
+}
+
+.upload-wrapper {
+  width: 100%;
+  max-width: 600px; // half-ish screen on a 1400px display
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.upload-title-block {
+  text-align: center;
+  h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: $dark;
+    margin: 0 0 6px;
+  }
+  p {
+    font-size: 14px;
+    color: #64748b;
+    margin: 0;
+  }
+}
+
+.upload-card {
+  background: #fff;
+  border: 1px solid $border;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 4px 20px rgba(33, 74, 145, 0.08);
+}
+
+.upload-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: $dark;
+  margin-bottom: 18px;
+  i {
+    font-size: 18px;
+    color: $blue;
+  }
+}
+
+.template-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #64748b;
+  margin-bottom: 4px;
+  i {
+    color: $blue;
+  }
+}
+
+.template-hint {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-bottom: 18px;
+  line-height: 1.6;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: $blue;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: underline;
+  &:hover {
+    opacity: 0.75;
+  }
+}
+
+// Drop zone
+.drop-zone {
+  border: 2px dashed #bfdbfe;
+  border-radius: 14px;
+  padding: 36px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+  margin-bottom: 18px;
+  background: #fafcff;
+
+  &:hover:not(.has-file) {
+    border-color: $blue;
+    background: $light;
+  }
+
+  &.has-file {
+    border-color: #86efac;
+    background: #f0fdf4;
+    cursor: default;
+  }
+}
+
+.drop-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  i {
+    font-size: 36px;
+    color: #93c5fd;
+  }
+  span {
+    font-size: 14px;
+    font-weight: 500;
+    color: #475569;
+  }
+  small {
+    font-size: 12px;
+    color: #94a3b8;
+  }
+}
+
+.file-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+}
+
+.file-icon {
+  font-size: 30px;
+  color: #dc2626;
+  flex-shrink: 0;
+}
+.file-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: $dark;
+}
+.file-size {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+.check-icon {
+  font-size: 24px;
+  color: $green;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.upload-actions {
+  display: flex;
+  gap: 10px;
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// REVIEW VIEW — 100vh, no outer scroll, grid layout
+// ════════════════════════════════════════════════════════════════════════════
+.review-view {
+  // Escape the 24px padding that applicant-shell applies to main-content
+  margin: -24px;
+  height: calc(100vh - 58px); // full height minus navbar
+  display: grid;
+  grid-template-rows: 52px 1fr;
+  overflow: hidden;
+}
+
+// ── Top bar ────────────────────────────────────────────────────────────────
+.review-topbar {
+  background: #fff;
+  border-bottom: 1px solid $border;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 1px 4px rgba(33, 74, 145, 0.05);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: $dark;
+
+  i {
+    font-size: 18px;
+    color: $blue;
+  }
+
+  .file-chip {
+    font-size: 11px;
+    font-weight: 500;
+    background: $light;
+    color: $blue;
+    padding: 2px 10px;
+    border-radius: 20px;
+    border: 1px solid #bfdbfe;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.error-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: $amber;
+  padding: 5px 14px;
+  border-radius: 20px;
+
+  &.ok {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: $green;
+  }
+}
+
+// ── Three-panel body ───────────────────────────────────────────────────────
+.review-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas:
+    'left ai'
+    'left form';
+  gap: 0;
+  overflow: hidden;
+  height: 100%;
+}
+
+// ── Panel base ─────────────────────────────────────────────────────────────
+.panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid $border;
+  border-bottom: 1px solid $border;
+}
+
+.panel-left {
+  grid-area: left;
+  border-right: 1px solid $border;
+}
+.panel-top-right {
+  grid-area: ai;
+  border-bottom: 1px solid $border;
+}
+.panel-bottom-right {
+  grid-area: form;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #f8fafc;
+  border-bottom: 1px solid $border;
+  font-size: 12px;
+  font-weight: 700;
+  color: $dark;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+
+  i {
+    font-size: 14px;
+    color: $blue;
+  }
+
+  .provider-chip {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 400;
+    color: #94a3b8;
+    background: #fff;
+    padding: 2px 8px;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .hint {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 400;
+    color: #94a3b8;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+}
+
+.panel-footer {
+  padding: 10px 16px;
+  border-top: 1px solid $border;
+  flex-shrink: 0;
+  background: #fff;
+}
+
+// ── PDF viewer ─────────────────────────────────────────────────────────────
+.pdf-viewer-wrap {
+  flex: 1;
+  overflow: hidden;
+}
+
+.pdf-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+// ── AI summary panel ───────────────────────────────────────────────────────
+.ai-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+}
+
+.ai-meta-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ai-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  background: #f0fdf4;
+  color: $green;
+  border: 1px solid #bbf7d0;
+  padding: 4px 10px;
+  border-radius: 20px;
+
+  &.confidence {
+    background: $light;
+    color: $blue;
+    border-color: #bfdbfe;
+  }
+}
+
+.ai-section {
+  background: #fafcff;
+  border: 1px solid $border;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.ai-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: $dark;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  i {
+    color: $blue;
+    font-size: 12px;
+  }
+}
+
+.ai-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  li {
+    font-size: 12px;
+    color: #334155;
+    line-height: 1.5;
+    padding-left: 14px;
+    position: relative;
+
+    &::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: $blue;
+    }
+  }
+}
+
+.error-section {
+  background: #fff5f5;
+  border-color: #fecaca;
+
+  .ai-section-title i {
+    color: $red;
+  }
+
+  li::before {
+    color: $red;
+  }
+  li em {
+    font-style: normal;
+    color: $green;
+    font-weight: 500;
+    margin-left: 4px;
+  }
+}
+
+.error-list li strong {
+  color: $dark;
+  font-weight: 600;
+}
+
+.insight-section {
+  background: #fefce8;
+  border-color: #fde68a;
+
+  .ai-section-title i {
+    color: $amber;
+  }
+  li {
+    color: #713f12;
+  }
+  li::before {
+    color: $amber;
+  }
+}
+
+.ai-recommendation {
+  background: $light;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: $blue;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.5;
+  i {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+}
+
+// ── Field form (bottom-right) ──────────────────────────────────────────────
+.form-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+}
+
+.form-section {
+  margin-bottom: 16px;
+}
+
+.section-heading {
+  font-size: 11px;
+  font-weight: 700;
+  color: $dark;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid $border;
+  margin-bottom: 10px;
+}
+
+.fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.field-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+}
+
+.err-dot {
+  width: 15px;
+  height: 15px;
+  background: $red;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ok-lock {
+  font-size: 10px;
+  color: $green;
+}
+
+.form-input {
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  padding: 6px 9px;
+  font-size: 12px;
+  color: $dark;
+  background: #fff;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.2s;
+  &:focus {
+    border-color: $blue;
+  }
+}
+
+.input-err {
+  border-color: $red !important;
+  background: #fff5f5 !important;
+}
+.input-ok {
+  background: #f8fafc !important;
+  color: #64748b !important;
+  border-color: #e2e8f0 !important;
+  cursor: not-allowed;
+}
+
+.err-msg {
+  font-size: 10px;
+  color: $red;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  i {
+    font-size: 10px;
+  }
+}
+
+// ── Shared buttons ─────────────────────────────────────────────────────────
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 20px;
+  background: $blue;
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    opacity 0.2s;
+  flex: 1;
+
+  &:hover:not(:disabled) {
+    background: #2563eb;
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  &.full-width {
+    width: 100%;
+  }
+  &.sm {
+    flex: none;
+    padding: 7px 16px;
+    font-size: 12px;
+  }
+}
+
+.secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 20px;
+  background: transparent;
+  color: $dark;
+  border: 1px solid $border;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+  flex: 0 0 auto;
+
+  &:hover:not(:disabled) {
+    background: $light;
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  &.full-width {
+    width: 100%;
+  }
+  &.sm {
+    padding: 7px 16px;
+    font-size: 12px;
+  }
+}
+
+// ── Responsive ─────────────────────────────────────────────────────────────
+@media (max-width: 1024px) {
+  .review-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: 40vh auto auto;
+    grid-template-areas: 'left' 'ai' 'form';
+    overflow-y: auto;
+    height: auto;
+  }
+
+  .panel-left {
+    height: 40vh;
+  }
+  .review-view {
+    height: auto;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 600px) {
+  .fields-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Draft restore notice — shown in the PDF viewer panel when no file is loaded
+.draft-pdf-notice {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: #fefce8;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 14px;
+  flex-shrink: 0;
+
+  > i {
+    font-size: 18px;
+    color: #d97706;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  strong {
+    font-size: 13px;
+    color: #92400e;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  p {
+    font-size: 12px;
+    color: #78350f;
+    margin: 0 0 10px;
+    line-height: 1.5;
+
+    em {
+      font-style: normal;
+      font-weight: 600;
+    }
+  }
+}
+
+.reupload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: #d97706;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover {
+    background: #b45309;
+  }
+}
+
+// ── ADD THESE STYLES to the bottom of new-application.scss ───────────────────
+
+// Draft chip in the topbar
+.draft-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #fefce8;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  padding: 3px 10px;
+  border-radius: 20px;
+  i {
+    font-size: 10px;
+  }
+}
+
+// PDF loading state (spinner shown while blob is being fetched from backend)
+.pdf-loading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #94a3b8;
+  background: #f8fafc;
+
+  i {
+    font-size: 28px;
+    color: #cbd5e1;
+  }
+  span {
+    font-size: 13px;
+  }
+}
+
+// Dialog body
+.confirm-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 12px 8px 20px;
+  gap: 10px;
+
+  h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e3a5f;
+    margin: 0;
+  }
+
+  p {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.6;
+    margin: 0;
+    max-width: 340px;
+  }
+}
+
+// Icon circle in the dialog
+.confirm-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+
+  i {
+    font-size: 24px;
+  }
+
+  // Submit icon — blue
+  &.submit-icon {
+    background: #eff6ff;
+    border: 2px solid #bfdbfe;
+    i {
+      color: #3b82f6;
+    }
+  }
+
+  // Logout icon — red
+  &.logout-icon {
+    background: #fff1f2;
+    border: 2px solid #fecdd3;
+    i {
+      color: #ef4444;
+    }
+  }
+}
+
+// Application detail rows inside submit dialog
+.confirm-detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 280px;
+  padding: 8px 14px;
+  background: #f8fafc;
+  border: 1px solid rgba(200, 220, 255, 0.6);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.confirm-label {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.confirm-value {
+  font-weight: 600;
+  color: #1e3a5f;
+
+  &.green {
+    color: #16a34a;
+  }
+}
+
+// Dialog footer — action buttons
+.confirm-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(200, 220, 255, 0.5);
+  margin-top: 4px;
+}
+
+.secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border: 1px solid rgba(200, 220, 255, 0.9);
+  background: transparent;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e3a5f;
+  cursor: pointer;
+  transition: background 0.2s;
+  &:hover:not(:disabled) {
+    background: #eef6ff;
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+// Submit confirm button — blue
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 20px;
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+  &:hover:not(:disabled) {
+    background: #2563eb;
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+// Logout confirm button — red
+.danger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 20px;
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+  &:hover {
+    background: #dc2626;
+  }
+}
+
+.rules-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border: 1.5px solid rgba(59, 130, 246, 0.4);
+  background: #eef6ff;
+  color: #1e3a5f;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+
+  i {
+    font-size: 13px;
+    color: #3b82f6;
+  }
+
+  &:hover {
+    background: #dbeafe;
+    border-color: #3b82f6;
+  }
+}

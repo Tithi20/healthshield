@@ -1,0 +1,430 @@
+<p-toast position="top-right"></p-toast>
+
+<p-dialog
+  [(visible)]="showSubmitConfirm"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [style]="{ width: '440px' }"
+  header="Confirm Submission"
+>
+  <div class="confirm-body">
+    <div class="confirm-icon submit-icon">
+      <i class="pi pi-send"></i>
+    </div>
+    <h3>Submit this application?</h3>
+    <p>
+      Once submitted, you will not be able to edit this application. Make sure all fields are
+      correct before proceeding.
+    </p>
+    @if (currentApplicationNumber) {
+      <div class="confirm-detail">
+        <span class="confirm-label">Application</span>
+        <span class="confirm-value">{{ currentApplicationNumber }}</span>
+      </div>
+    }
+    <div class="confirm-detail">
+      <span class="confirm-label">Fields verified</span>
+      <span class="confirm-value green"
+        >{{ totalFieldCount - errorCount }} / {{ totalFieldCount }}</span
+      >
+    </div>
+  </div>
+  <div class="confirm-footer">
+    <button class="secondary-btn" (click)="showSubmitConfirm = false" [disabled]="isSubmitting">
+      Cancel
+    </button>
+    <button class="primary-btn" (click)="confirmSubmit()" [disabled]="isSubmitting">
+      @if (isSubmitting) {
+        <i class="pi pi-spin pi-spinner"></i> Submitting...
+      } @else {
+        <i class="pi pi-send"></i> Yes, Submit
+      }
+    </button>
+  </div>
+</p-dialog>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     UPLOAD VIEW — shown before extraction, centred on screen
+     ═══════════════════════════════════════════════════════════════════════════ -->
+@if (!extractionDone) {
+  <div class="upload-view">
+    <div class="upload-wrapper">
+      <div class="upload-title-block">
+        <div class="upload-title-row">
+          <div>
+            <h1>New Application</h1>
+            <p>Upload your completed HealthShield PDF to begin the review process.</p>
+          </div>
+          <!-- Policy Rules button — visible before upload so applicant can check rules first -->
+          <button class="rules-trigger-btn" (click)="openRulesPopup()">
+            <i class="pi pi-shield"></i> Policy Rules
+          </button>
+        </div>
+      </div>
+
+      <div class="upload-card">
+        <div class="upload-card-header">
+          <i class="pi pi-upload"></i>
+          <span>Upload Application PDF</span>
+        </div>
+
+        <div class="template-row">
+          <i class="pi pi-info-circle"></i>
+          <span>Don't have the form?</span>
+          <button class="link-btn" (click)="downloadTemplate()">
+            <i class="pi pi-download"></i> Download DOCX Template
+          </button>
+        </div>
+        <p class="template-hint">
+          Fill the downloaded template, save as PDF, then upload below. Only the official
+          HealthShield format is accepted.
+        </p>
+
+        <div
+          class="drop-zone"
+          [class.has-file]="selectedFile"
+          (click)="!selectedFile && fileInput.click()"
+          (dragover)="$event.preventDefault()"
+          (drop)="onFileSelected($event)"
+        >
+          <input
+            #fileInput
+            type="file"
+            accept="application/pdf"
+            hidden
+            (change)="onFileSelected($event)"
+          />
+
+          @if (!selectedFile) {
+            <div class="drop-placeholder">
+              <i class="pi pi-file-pdf"></i>
+              <span>Click or drag &amp; drop your PDF here</span>
+              <small>PDF only · Max 10 MB</small>
+            </div>
+          } @else {
+            <div class="file-info">
+              <i class="pi pi-file-pdf file-icon"></i>
+              <div class="file-meta">
+                <div class="file-name">{{ uploadedFileName }}</div>
+                <div class="file-size">{{ uploadedFileSize }}</div>
+              </div>
+              <i class="pi pi-check-circle check-icon"></i>
+            </div>
+          }
+        </div>
+
+        <div class="upload-actions">
+          @if (selectedFile) {
+            <button class="secondary-btn" (click)="fileInput.click()">
+              <i class="pi pi-refresh"></i> Replace PDF
+            </button>
+          }
+          <button
+            class="primary-btn"
+            [class.full-width]="!selectedFile"
+            [disabled]="!selectedFile || isExtracting"
+            (click)="uploadAndExtract()"
+          >
+            @if (isExtracting) {
+              <i class="pi pi-spin pi-spinner"></i> Analysing with AI...
+            } @else {
+              <i class="pi pi-sparkles"></i> Extract &amp; Review
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     REVIEW VIEW — full 100vh, no outer scroll, 3-panel layout
+     ═══════════════════════════════════════════════════════════════════════════ -->
+@if (extractionDone) {
+  <input
+    #replaceInput
+    type="file"
+    accept="application/pdf"
+    hidden
+    (change)="onFileSelected($event)"
+  />
+
+  <div class="review-view">
+    <!-- Top bar -->
+    <div class="review-topbar">
+      <div class="topbar-left">
+        <i class="pi pi-file-edit"></i>
+        <span>{{ isDraftRestore ? 'Reviewing Draft' : 'Review Application' }}</span>
+        <span class="file-chip">{{ uploadedFileName }}</span>
+        @if (isDraftRestore) {
+          <span class="draft-chip"><i class="pi pi-pencil"></i> Draft</span>
+        }
+      </div>
+      <div class="topbar-right">
+        <!-- Policy Rules button — also accessible while reviewing fields -->
+        <button class="rules-trigger-btn sm" (click)="openRulesPopup()">
+          <i class="pi pi-shield"></i> Policy Rules
+        </button>
+
+        <div class="error-badge" [class.ok]="allValid">
+          @if (allValid) {
+            <i class="pi pi-check-circle"></i> All fields valid
+          } @else {
+            <i class="pi pi-exclamation-triangle"></i>
+            {{ errorCount }} field(s) need correction
+          }
+        </div>
+        <button
+          class="secondary-btn sm"
+          [disabled]="isSavingDraft || isSubmitting || isLoadingDraftPdf"
+          (click)="saveDraft()"
+        >
+          @if (isSavingDraft) {
+            <i class="pi pi-spin pi-spinner"></i>
+          } @else {
+            <i class="pi pi-save"></i>
+          }
+          Save Draft
+        </button>
+        <button
+          class="primary-btn sm"
+          [disabled]="!allValid || isSubmitting || isSavingDraft || isLoadingDraftPdf"
+          (click)="openSubmitConfirm()"
+        >
+          @if (isSubmitting) {
+            <i class="pi pi-spin pi-spinner"></i>
+          } @else {
+            <i class="pi pi-send"></i>
+          }
+          Submit
+        </button>
+      </div>
+    </div>
+
+    <!-- Three-panel body -->
+    <div class="review-body">
+      <!-- ── LEFT: PDF viewer ──────────────────────────────────────────── -->
+      <div class="panel panel-left">
+        <div class="panel-header"><i class="pi pi-file-pdf"></i> PDF Preview</div>
+
+        <div class="pdf-viewer-wrap">
+          @if (isLoadingDraftPdf) {
+            <div class="pdf-loading">
+              <i class="pi pi-spin pi-spinner"></i>
+              <span>Loading saved PDF...</span>
+            </div>
+          }
+
+          @if (!isLoadingDraftPdf && safePdfUrl) {
+            <iframe [src]="safePdfUrl" class="pdf-iframe" title="Uploaded application PDF">
+            </iframe>
+          }
+
+          @if (!isLoadingDraftPdf && !safePdfUrl) {
+            <div class="pdf-loading">
+              <i class="pi pi-file-pdf"></i>
+              <span>No PDF loaded</span>
+            </div>
+          }
+        </div>
+
+        <div class="panel-footer">
+          <button class="secondary-btn full-width" (click)="replacePdf(replaceInput)">
+            <i class="pi pi-refresh"></i> Replace PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- ── TOP-RIGHT: AI Analysis ─────────────────────────────────────── -->
+      <div class="panel panel-top-right">
+        <div class="panel-header">
+          <i class="pi pi-sparkles"></i>
+          @if (isDraftRestore) {
+            Saved Draft Info
+          } @else {
+            AI Analysis
+          }
+          <span class="provider-chip">
+            @if (!isDraftRestore) {
+              via {{ llmProvider }}
+            } @else {
+              draft restore
+            }
+          </span>
+        </div>
+
+        <div class="ai-content">
+          @if (!isDraftRestore) {
+            <div class="ai-meta-row">
+              <div class="ai-meta-chip">
+                <i class="pi pi-check-circle"></i>
+                {{ aiVerification.completeness || 'Checking completeness...' }}
+              </div>
+              <div class="ai-meta-chip confidence">
+                <i class="pi pi-chart-bar"></i>
+                Confidence: {{ aiVerification.confidence || 'Unknown' }}
+              </div>
+            </div>
+          } @else {
+            <div class="ai-meta-row">
+              <div class="ai-meta-chip">
+                <i class="pi pi-history"></i>
+                Draft restored — {{ currentApplicationNumber }}
+              </div>
+              <div class="ai-meta-chip confidence">
+                <i class="pi pi-exclamation-triangle"></i>
+                {{ errorCount }} field(s) remaining
+              </div>
+            </div>
+          }
+
+          @if (aiSummary.length > 0 && !isDraftRestore) {
+            <div class="ai-section">
+              <div class="ai-section-title"><i class="pi pi-list"></i> Document Summary</div>
+              <ul class="ai-list">
+                @for (point of aiSummary; track point) {
+                  <li>{{ point }}</li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if (!allValid) {
+            <div class="ai-section error-section">
+              <div class="ai-section-title">
+                <i class="pi pi-exclamation-triangle"></i> Fields Needing Correction
+              </div>
+              <ul class="ai-list error-list">
+                @for (section of sections; track section.label) {
+                  @for (key of section.fields; track key) {
+                    @if (!fields[key]?.valid) {
+                      <li>
+                        <strong>{{ fieldLabels[key] }}:</strong>
+                        {{ fields[key]?.errorReason }}
+                        @if (key === 'panNumber') {
+                          <em>e.g. ABCDE1234F</em>
+                        }
+                        @if (key === 'aadhaarNumber') {
+                          <em>e.g. 123456789012</em>
+                        }
+                        @if (key === 'phoneNumber') {
+                          <em>e.g. 9876543210</em>
+                        }
+                        @if (key === 'emailId') {
+                          <em>e.g. name@email.com</em>
+                        }
+                        @if (key === 'coverageAmount') {
+                          <em>e.g. 500000 for ₹5L</em>
+                        }
+                        @if (key === 'policyTermYears') {
+                          <em>e.g. 1, 2, 3, 5, 10, 15, 20, or 30</em>
+                        }
+                        @if (key === 'employmentType') {
+                          <em>e.g. Service Based, Business, etc.</em>
+                        }
+                      </li>
+                    }
+                  }
+                }
+              </ul>
+            </div>
+          }
+
+          <div class="ai-section insight-section">
+            <div class="ai-section-title"><i class="pi pi-lightbulb"></i> Policy Insights</div>
+            <ul class="ai-list insight-list">
+              @for (tip of aiVerification.policyInsights; track tip) {
+                <li>{{ tip }}</li>
+              }
+            </ul>
+          </div>
+
+          @if (aiVerification.recommendation && !isDraftRestore) {
+            <div class="ai-recommendation">
+              <i class="pi pi-info-circle"></i>
+              {{ aiVerification.recommendation }}
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- ── BOTTOM-RIGHT: Scrollable field form ─────────────────────── -->
+      <div class="panel panel-bottom-right">
+        <div class="panel-header">
+          <i class="pi pi-list-check"></i> Application Details
+          <span class="hint">Grey = verified · Red = needs correction</span>
+        </div>
+
+        <div class="form-scroll">
+          @for (section of sections; track section.label) {
+            <div class="form-section">
+              <div class="section-heading">{{ section.label }}</div>
+              <div class="fields-grid">
+                @for (key of section.fields; track key) {
+                  <div
+                    class="field-wrapper"
+                    [class.is-error]="!fields[key]?.valid"
+                    [class.is-ok]="fields[key]?.valid"
+                  >
+                    <label [for]="key">
+                      {{ fieldLabels[key] }}
+                      @if (!fields[key]?.valid) {
+                        <span class="err-dot">!</span>
+                      } @else {
+                        <i class="pi pi-lock ok-lock"></i>
+                      }
+                    </label>
+
+                    @if (isDropdown(key)) {
+                      <select
+                        [id]="key"
+                        class="form-input"
+                        [class.input-err]="!fields[key]?.valid"
+                        [class.input-ok]="fields[key]?.valid"
+                        [(ngModel)]="fields[key].value"
+                        [disabled]="fields[key]?.locked"
+                        (change)="onFieldChange(key)"
+                      >
+                        <option value="">Select...</option>
+                        @for (opt of dropdownFields[key]; track opt) {
+                          <option [value]="opt">{{ opt }}</option>
+                        }
+                      </select>
+                    } @else {
+                      <input
+                        [id]="key"
+                        type="text"
+                        class="form-input"
+                        [class.input-err]="!fields[key]?.valid"
+                        [class.input-ok]="fields[key]?.valid"
+                        [(ngModel)]="fields[key].value"
+                        [readOnly]="fields[key]?.locked"
+                        (input)="onFieldChange(key)"
+                        [placeholder]="fields[key]?.locked ? '' : 'Enter correct value...'"
+                      />
+                    }
+
+                    @if (!fields[key]?.valid && fields[key]?.errorReason) {
+                      <span class="err-msg">
+                        <i class="pi pi-exclamation-circle"></i>
+                        {{ fields[key].errorReason }}
+                      </span>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     RULES POPUP — rendered at root level so it sits above everything
+     ═══════════════════════════════════════════════════════════════════════════ -->
+@if (showRulesPopup) {
+  <app-rules-popup (close)="closeRulesPopup()"></app-rules-popup>
+}

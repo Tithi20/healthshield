@@ -1,0 +1,105 @@
+<!-- underwriting-panel.html -->
+
+@if (!result) {
+  <div class="uw-loading">
+    <i class="pi pi-spin pi-spinner"></i>
+    <span>Loading policy rules analysis...</span>
+  </div>
+}
+
+@if (result) {
+  <!-- ── Summary banner ─────────────────────────────────────────────────── -->
+  <div class="uw-banner" [ngClass]="bannerClass">
+    <!-- Row 1: icon + text -->
+    <div class="banner-row1">
+      <i [class]="bannerIcon"></i>
+      <span class="banner-text">{{ bannerText }}</span>
+    </div>
+    <!-- Row 2: count chips (only when there are violations) -->
+    @if (totalViolations > 0) {
+      <div class="banner-row2">
+        @if (result.hardRejectCount > 0) {
+          <span class="count-chip chip-reject">{{ rejectChipLabel }}</span>
+        }
+        @if (result.escalateCount > 0) {
+          <span class="count-chip chip-escalate">{{ escalateChipLabel }}</span>
+        }
+        @if (result.flagCount > 0) {
+          <span class="count-chip chip-flag">{{ flagChipLabel }}</span>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- ── No violations state ───────────────────────────────────────────── -->
+  @if (result.violations.length === 0) {
+    <div class="uw-clean">
+      <i class="pi pi-shield-check"></i>
+      <p>No policy rule violations detected.</p>
+    </div>
+  }
+
+  <!-- ── Accordion groups ──────────────────────────────────────────────── -->
+  @if (result.violations.length > 0) {
+    <div class="uw-accordion">
+      @for (group of groups; track group.name) {
+        <div class="uw-group" [ngClass]="getCategoryClass(group.worstLevel)">
+          <!-- Group header -->
+          <button class="group-header" (click)="toggleGroup(group)">
+            <span class="group-left">
+              <span class="group-dot" [ngClass]="getCategoryClass(group.worstLevel)"></span>
+              <span class="group-name">{{ group.name }}</span>
+              <span class="group-badge" [ngClass]="getCategoryClass(group.worstLevel)">
+                {{ group.violations.length }}
+              </span>
+            </span>
+            <i
+              class="pi"
+              [class.pi-chevron-down]="!group.expanded"
+              [class.pi-chevron-up]="group.expanded"
+            ></i>
+          </button>
+
+          <!-- Individual violations -->
+          @if (group.expanded) {
+            <div class="group-body">
+              @for (v of group.violations; track v.ruleId) {
+                <div class="violation-row" [ngClass]="getLevelClass(v.level)">
+                  <!-- Badge + rule ID -->
+                  <div class="v-left">
+                    <span class="level-badge" [ngClass]="getLevelClass(v.level)">
+                      <i [class]="getLevelIcon(v.level)"></i>
+                      {{ getLevelLabel(v.level) }}
+                    </span>
+                    <code class="rule-id">{{ v.ruleId }}</code>
+                  </div>
+
+                  <!-- Message + value/threshold -->
+                  <div class="v-right">
+                    <p class="v-message">{{ v.message }}</p>
+                    @if (v.value !== undefined || v.threshold !== undefined) {
+                      <div class="v-meta">
+                        @if (v.value !== undefined) {
+                          <span class="v-meta-item">
+                            <span class="meta-label">Value:</span>
+                            <span class="meta-val">{{ v.value }}</span>
+                          </span>
+                        }
+                        @if (v.threshold !== undefined) {
+                          <span class="v-meta-item">
+                            <span class="meta-label">Required:</span>
+                            <span class="meta-val">{{ v.threshold }}</span>
+                          </span>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+}

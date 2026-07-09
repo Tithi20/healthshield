@@ -1,0 +1,84 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="login-container">
+  <p-card class="login-card">
+
+    <div class="logo">
+      <i class="pi pi-shield"></i>
+    </div>
+
+    <h2>HealthShield Portal</h2>
+    <p class="subtitle">Sign in to your account</p>
+
+    <!-- Role selector -->
+    <p-selectButton
+      [options]="roles"
+      [(ngModel)]="selectedRole"
+      optionLabel="label"
+      optionValue="value"
+      [disabled]="isLoading">
+    </p-selectButton>
+
+    <!-- Email field -->
+    <div class="field">
+      <label for="email">Email / User ID</label>
+      <input
+        pInputText
+        id="email"
+        type="email"
+        [(ngModel)]="email"
+        placeholder="you@example.com"
+        [disabled]="isLoading || isLocked"
+        [class.input-error]="emailError"
+        (blur)="validateEmail()"
+        autocomplete="email"
+      />
+      @if (emailError) {
+        <small class="field-error">{{ emailError }}</small>
+      }
+    </div>
+
+    <!-- Password field -->
+    <div class="field">
+      <label for="password">Password</label>
+      <p-password
+        [(ngModel)]="password"
+        [feedback]="false"
+        [toggleMask]="true"
+        inputId="password"
+        [disabled]="isLoading || isLocked"
+        [class.input-error]="passwordError"
+        (blur)="validatePassword()"
+        autocomplete="current-password">
+      </p-password>
+      @if (passwordError) {
+        <small class="field-error">{{ passwordError }}</small>
+      }
+    </div>
+
+    <!-- Attempts warning -->
+    @if (attemptsLeft !== null && attemptsLeft <= 3 && attemptsLeft > 0) {
+      <div class="attempts-warning">
+        <i class="pi pi-exclamation-circle"></i>
+        {{ attemptsLeft }} attempt(s) remaining before account is locked.
+      </div>
+    }
+
+    <!-- Sign In button -->
+    <p-button
+      label="Sign In"
+      styleClass="signin-btn"
+      [loading]="isLoading"
+      [disabled]="isLocked"
+      (click)="signIn()">
+    </p-button>
+
+    <!-- Sign up link (applicant only) -->
+    @if (selectedRole === 'APPLICANT') {
+      <div class="signup">
+        No account? <a routerLink="/signup">Create one</a>
+      </div>
+    }
+
+  </p-card>
+</div>

@@ -1,0 +1,25 @@
+<div class="support-page">
+  <div class="page-header">
+    <h1>Support &amp; FAQ</h1>
+    <p>Answers to common questions about your HealthShield application.</p>
+  </div>
+
+  <p-accordion [multiple]="true" styleClass="faq-accordion">
+    @for (faq of faqs; track faq.q) {
+      <p-accordion-panel>
+        <p-accordion-header>{{ faq.q }}</p-accordion-header>
+        <p-accordion-content>
+          <p class="faq-answer">{{ faq.a }}</p>
+        </p-accordion-content>
+      </p-accordion-panel>
+    }
+  </p-accordion>
+
+  <div class="contact-card">
+    <i class="pi pi-envelope"></i>
+    <div>
+      <strong>Need more help?</strong>
+      <p>Email us at <a href="mailto:support@healthshield.in">support@healthshield.in</a> or call <strong>1800-XXX-XXXX</strong> (Mon–Sat, 9 AM–6 PM)</p>
+    </div>
+  </div>
+</div>

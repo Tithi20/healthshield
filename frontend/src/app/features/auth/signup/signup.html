@@ -1,0 +1,239 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="signup-container">
+  <p-card class="signup-card">
+    <!-- Logo -->
+    <div class="logo">
+      <i class="pi pi-shield"></i>
+    </div>
+
+    <h2>HealthShield Portal</h2>
+    <p class="subtitle">Create your applicant account</p>
+
+    <!-- ── Step indicator ─────────────────────────────────────────────────── -->
+    <div class="steps">
+      <div class="step" [class.active]="currentStep === 1" [class.done]="currentStep > 1">
+        <div class="step-circle">
+          @if (currentStep > 1) {
+            <i class="pi pi-check"></i>
+          } @else {
+            1
+          }
+        </div>
+        <span>Personal</span>
+      </div>
+      <div class="step-line" [class.done]="currentStep > 1"></div>
+      <div class="step" [class.active]="currentStep === 2">
+        <div class="step-circle">2</div>
+        <span>Security</span>
+      </div>
+    </div>
+
+    <!-- ── STEP 1: Personal details ───────────────────────────────────────── -->
+    @if (currentStep === 1) {
+      <div class="step-content">
+        <!-- First name + Surname side by side -->
+        <div class="field-row">
+          <div class="field">
+            <label for="firstName">First Name <span class="required">*</span></label>
+            <input
+              pInputText
+              id="firstName"
+              type="text"
+              [(ngModel)]="form.firstName"
+              placeholder="Rahul"
+              [class.input-error]="errors['firstName']"
+              (blur)="validateFirstName()"
+              [disabled]="isLoading"
+              autocomplete="given-name"
+            />
+            @if (errors['firstName']) {
+              <small class="field-error">
+                <i class="pi pi-exclamation-circle"></i>
+                {{ errors['firstName'] }}
+              </small>
+            }
+          </div>
+
+          <div class="field">
+            <label for="surname">Surname <span class="required">*</span></label>
+            <input
+              pInputText
+              id="surname"
+              type="text"
+              [(ngModel)]="form.surname"
+              placeholder="Sharma"
+              [class.input-error]="errors['surname']"
+              (blur)="validateSurname()"
+              [disabled]="isLoading"
+              autocomplete="family-name"
+            />
+            @if (errors['surname']) {
+              <small class="field-error">
+                <i class="pi pi-exclamation-circle"></i>
+                {{ errors['surname'] }}
+              </small>
+            }
+          </div>
+        </div>
+
+        <!-- Phone -->
+        <div class="field">
+          <label for="phone">Phone Number <span class="required">*</span></label>
+          <div class="phone-input">
+            <span class="phone-prefix">+91</span>
+            <input
+              pInputText
+              id="phone"
+              type="tel"
+              [(ngModel)]="form.phone"
+              placeholder="98765 43210"
+              [class.input-error]="errors['phone']"
+              (blur)="validatePhone()"
+              [disabled]="isLoading"
+              maxlength="10"
+              autocomplete="tel"
+            />
+          </div>
+          @if (errors['phone']) {
+            <small class="field-error">
+              <i class="pi pi-exclamation-circle"></i>
+              {{ errors['phone'] }}
+            </small>
+          }
+        </div>
+
+        <!-- Email -->
+        <div class="field">
+          <label for="email">Email Address <span class="required">*</span></label>
+          <input
+            pInputText
+            id="email"
+            type="email"
+            [(ngModel)]="form.email"
+            placeholder="rahul.sharma@email.com"
+            [class.input-error]="errors['email']"
+            (blur)="validateEmail()"
+            [disabled]="isLoading"
+            autocomplete="email"
+          />
+          @if (errors['email']) {
+            <small class="field-error">
+              <i class="pi pi-exclamation-circle"></i>
+              {{ errors['email'] }}
+            </small>
+          }
+        </div>
+
+        <!-- Next button -->
+        <p-button
+          label="Continue"
+          styleClass="signup-btn"
+          icon="pi pi-arrow-right"
+          iconPos="right"
+          (click)="goToStep2()"
+          [disabled]="isLoading"
+        >
+        </p-button>
+      </div>
+    }
+
+    <!-- ── STEP 2: Security ────────────────────────────────────────────────── -->
+    @if (currentStep === 2) {
+      <div class="step-content">
+        <!-- Password -->
+        <div class="field">
+          <label for="password">Password <span class="required">*</span></label>
+          <p-password
+            [(ngModel)]="form.password"
+            [feedback]="true"
+            [toggleMask]="true"
+            inputId="password"
+            [class.input-error]="errors['password']"
+            (blur)="validatePassword()"
+            [disabled]="isLoading"
+            autocomplete="new-password"
+            placeholder="Min 8 chars, 1 uppercase, 1 number, 1 special"
+          >
+          </p-password>
+          @if (errors['password']) {
+            <small class="field-error">
+              <i class="pi pi-exclamation-circle"></i>
+              {{ errors['password'] }}
+            </small>
+          }
+        </div>
+
+        <!-- Password rules hint -->
+        <div class="password-rules">
+          <div class="rule" [class.met]="passwordRules.length">
+            <i [class]="passwordRules.length ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
+            At least 8 characters
+          </div>
+          <div class="rule" [class.met]="passwordRules.uppercase">
+            <i [class]="passwordRules.uppercase ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
+            One uppercase letter
+          </div>
+          <div class="rule" [class.met]="passwordRules.number">
+            <i [class]="passwordRules.number ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
+            One number
+          </div>
+          <div class="rule" [class.met]="passwordRules.special">
+            <i [class]="passwordRules.special ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
+            One special character (@$!%*?&amp;)
+          </div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="field">
+          <label for="confirmPassword">Confirm Password <span class="required">*</span></label>
+          <p-password
+            [(ngModel)]="form.confirmPassword"
+            [feedback]="false"
+            [toggleMask]="true"
+            inputId="confirmPassword"
+            [class.input-error]="errors['confirmPassword']"
+            (blur)="validateConfirmPassword()"
+            [disabled]="isLoading"
+            autocomplete="new-password"
+            placeholder="Re-enter your password"
+          >
+          </p-password>
+          @if (errors['confirmPassword']) {
+            <small class="field-error">
+              <i class="pi pi-exclamation-circle"></i>
+              {{ errors['confirmPassword'] }}
+            </small>
+          }
+        </div>
+
+        <!-- Buttons row -->
+        <div class="button-row">
+          <p-button
+            label="Back"
+            styleClass="back-btn"
+            icon="pi pi-arrow-left"
+            [outlined]="true"
+            (click)="goToStep1()"
+            [disabled]="isLoading"
+          >
+          </p-button>
+
+          <p-button
+            label="Create Account"
+            styleClass="signup-btn"
+            icon="pi pi-user-plus"
+            iconPos="right"
+            (click)="submit()"
+            [loading]="isLoading"
+            [disabled]="isLoading"
+          >
+          </p-button>
+        </div>
+      </div>
+    }
+
+    <!-- Sign in link -->
+    <div class="signin-link">Already have an account? <a routerLink="/login">Sign in</a></div>
+  </p-card>
+</div>

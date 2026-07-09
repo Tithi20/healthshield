@@ -1,0 +1,105 @@
+<div class="mm-dashboard">
+  <!-- Greeting -->
+  <div class="greeting">
+    <div>
+      <h1>Good day, {{ userName }} 👋</h1>
+      <p>Applications awaiting your final decision.</p>
+    </div>
+    <button class="open-queue-btn" (click)="goToQueue()">
+      <i class="pi pi-inbox"></i> Open Queue
+    </button>
+  </div>
+
+  <!-- Stat cards -->
+  @if (isLoading) {
+    <div class="stats-grid">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="stat-card"><p-skeleton height="80px" borderRadius="14px"></p-skeleton></div>
+      }
+    </div>
+  } @else if (loadError) {
+    <div class="error-state">
+      <i class="pi pi-exclamation-triangle"></i>
+      <p>{{ loadError }}</p>
+      <button class="retry-btn" (click)="loadDashboard()">Try again</button>
+    </div>
+  } @else {
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon purple"><i class="pi pi-arrow-up-right"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ stats.totalEscalated }}</span>
+          <span class="stat-label">Total Escalated</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber"><i class="pi pi-inbox"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ stats.pendingFinal }}</span>
+          <span class="stat-label">Pending Final Decision</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="pi pi-check-circle"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ stats.finalApprovals }}</span>
+          <span class="stat-label">Final Approvals</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="pi pi-times-circle"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ stats.finalRejections }}</span>
+          <span class="stat-label">Final Rejections</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending applications preview -->
+    <div class="section-title">Awaiting your final decision</div>
+
+    @if (pendingPreview.length === 0) {
+      <div class="empty-state">
+        <i class="pi pi-check-circle"></i>
+        <p>No applications waiting for a final decision. You're all caught up.</p>
+      </div>
+    } @else {
+      <div class="pending-table">
+        <div class="table-header">
+          <span>Applicant</span>
+          <span>Path</span>
+          <span>Coverage</span>
+          <span>Risk</span>
+          <span></span>
+        </div>
+        @for (app of pendingPreview; track app.id) {
+          <div class="table-row">
+            <div class="applicant-cell">
+              <div class="av">{{ app.full_name?.charAt(0) || '?' }}</div>
+              <div>
+                <div class="applicant-name">{{ app.full_name || 'Unknown' }}</div>
+                <div class="application-number">{{ app.application_number }}</div>
+              </div>
+            </div>
+            <span>
+              <span class="path-chip" [ngClass]="getPathClass(app.status)">
+                <i [class]="getPathIcon(app.status)"></i>
+                {{ getPathLabel(app.status) }}
+              </span>
+            </span>
+            <span class="coverage">{{ formatCoverage(app.coverage_amount) }}</span>
+            <span>
+              <span class="risk-chip" [ngClass]="getRiskClass(app.risk_level)">
+                <i [class]="getRiskIcon(app.risk_level)"></i>
+                {{ getRiskLabel(app.risk_level) }}
+              </span>
+            </span>
+            <button class="review-btn" (click)="openReview(app.id)">
+              Review <i class="pi pi-arrow-right"></i>
+            </button>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

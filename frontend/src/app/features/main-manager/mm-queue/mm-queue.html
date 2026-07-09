@@ -1,0 +1,138 @@
+<div class="mm-queue">
+  <div class="page-header">
+    <div>
+      <h1>Escalated Queue</h1>
+      <p>
+        Applications escalated by a Policy Manager, or approved and forwarded for final sign-off.
+      </p>
+    </div>
+    <button class="refresh-btn" (click)="loadQueue()" [disabled]="isLoading">
+      <i class="pi pi-refresh" [class.spin]="isLoading"></i> Refresh
+    </button>
+  </div>
+
+  @if (isLoading) {
+    <div class="card">
+      <div class="skeleton-rows">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+          <div class="skeleton-row">
+            <p-skeleton width="180px" height="16px" borderRadius="6px"></p-skeleton>
+            <p-skeleton width="110px" height="16px" borderRadius="6px"></p-skeleton>
+            <p-skeleton width="90px" height="16px" borderRadius="6px"></p-skeleton>
+            <p-skeleton width="80px" height="22px" borderRadius="12px"></p-skeleton>
+            <p-skeleton width="70px" height="22px" borderRadius="12px"></p-skeleton>
+            <p-skeleton width="80px" height="30px" borderRadius="8px"></p-skeleton>
+          </div>
+        }
+      </div>
+    </div>
+  } @else if (loadError) {
+    <div class="empty-state error-state">
+      <i class="pi pi-exclamation-triangle"></i>
+      <p>{{ loadError }}</p>
+      <button class="retry-btn" (click)="loadQueue()">Try again</button>
+    </div>
+  } @else {
+    <div class="filter-row">
+      <button class="filter-tab" [class.active]="activeTab === 'all'" (click)="setTab('all')">
+        All ({{ allCount }})
+      </button>
+      <button
+        class="filter-tab tab-escalated"
+        [class.active]="activeTab === 'escalated'"
+        (click)="setTab('escalated')"
+      >
+        Escalated ({{ escalatedCount }})
+      </button>
+      <button
+        class="filter-tab tab-approved"
+        [class.active]="activeTab === 'pm_approved'"
+        (click)="setTab('pm_approved')"
+      >
+        PM-Approved ({{ pmApprovedCount }})
+      </button>
+
+      <div class="search-box">
+        <i class="pi pi-search"></i>
+        <input
+          type="text"
+          placeholder="Search applicant name..."
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="onSearchChange()"
+        />
+      </div>
+    </div>
+
+    @if (filteredApplications.length === 0) {
+      <div class="empty-state">
+        <i class="pi pi-inbox"></i>
+        <p>No applications match your current filter.</p>
+      </div>
+    } @else {
+      <div class="card">
+        <div class="table-header">
+          <span>#</span>
+          <span>Applicant</span>
+          <span>Reviewed By</span>
+          <span>Path</span>
+          <span>Risk</span>
+          <span>Coverage</span>
+          <span></span>
+        </div>
+
+        @for (app of paginatedApplications; track app.id; let i = $index) {
+          <div class="table-row" (click)="openReview(app.id)">
+            <span class="row-num">{{ (currentPage - 1) * pageSize + i + 1 }}</span>
+            <div class="applicant-cell">
+              <div class="av">{{ app.full_name?.charAt(0) || '?' }}</div>
+              <div>
+                <div class="applicant-name">{{ app.full_name || 'Unknown' }}</div>
+                <div class="application-number">{{ app.application_number }}</div>
+              </div>
+            </div>
+            <span class="muted">
+              {{ app.reviewed_by_name || 'Unknown' }}
+              <div class="muted-sub">{{ formatDate(app.reviewed_at) }}</div>
+            </span>
+            <span>
+              <span class="path-chip" [ngClass]="getPathClass(app.status)">
+                <i [class]="getPathIcon(app.status)"></i>
+                {{ getPathLabel(app.status) }}
+              </span>
+            </span>
+            <span>
+              <span class="risk-chip" [ngClass]="getRiskClass(app.risk_level)">
+                <i [class]="getRiskIcon(app.risk_level)"></i>
+                {{ getRiskLabel(app.risk_level) }}
+              </span>
+            </span>
+            <span class="coverage">{{ formatCoverage(app.coverage_amount) }}</span>
+            <button class="review-btn" (click)="$event.stopPropagation(); openReview(app.id)">
+              Review <i class="pi pi-arrow-right"></i>
+            </button>
+          </div>
+        }
+      </div>
+
+      @if (totalPages > 1) {
+        <div class="pagination">
+          <button class="page-btn" [disabled]="currentPage === 1" (click)="prevPage()">
+            <i class="pi pi-chevron-left"></i>
+          </button>
+          @for (p of pageNumbers; track p) {
+            <button class="page-btn" [class.active]="p === currentPage" (click)="goToPage(p)">
+              {{ p }}
+            </button>
+          }
+          <button class="page-btn" [disabled]="currentPage === totalPages" (click)="nextPage()">
+            <i class="pi pi-chevron-right"></i>
+          </button>
+        </div>
+        <div class="pagination-info">
+          Showing {{ (currentPage - 1) * pageSize + 1 }}–{{ paginationEnd }} of
+          {{ filteredApplications.length }} applications
+        </div>
+      }
+    }
+  }
+</div>

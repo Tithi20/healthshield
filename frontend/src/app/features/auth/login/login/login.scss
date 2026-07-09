@@ -1,0 +1,137 @@
+:host {
+  display: block;
+  height: 100vh;
+  background: linear-gradient(135deg, #f7fbff 0%, #eef6ff 50%, #e8f3ff 100%);
+}
+
+.login-container {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.login-card {
+  width: 420px;
+  padding: 28px 24px;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 8px 30px rgba(33, 74, 145, 0.12);
+  text-align: center;
+  border: 1px solid rgba(200, 220, 255, 0.6);
+}
+
+.logo {
+  margin-bottom: 12px;
+  i {
+    font-size: 36px;
+    color: #3b82f6;
+  }
+}
+
+h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 650;
+  color: #1e3a5f;
+}
+
+.subtitle {
+  margin-top: 8px;
+  margin-bottom: 24px;
+  color: #64748b;
+  font-size: 15px;
+}
+
+// Role selector
+:host ::ng-deep .p-selectbutton {
+  width: 100%;
+  margin-bottom: 20px;
+  .p-button {
+    flex: 1;
+  }
+}
+
+// Fields
+.field {
+  text-align: left;
+  margin-bottom: 18px;
+
+  label {
+    display: block;
+    margin-bottom: 8px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+  }
+
+  input.input-error {
+    border-color: #ef4444 !important;
+  }
+}
+
+.field-error {
+  color: #ef4444;
+  font-size: 12px;
+  margin-top: 4px;
+  display: block;
+}
+
+// Password
+:host ::ng-deep .p-password {
+  width: 100%;
+  input {
+    width: 100%;
+  }
+
+  &.input-error input {
+    border-color: #ef4444 !important;
+  }
+}
+
+// Attempts warning
+.attempts-warning {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  color: #92400e;
+  font-size: 12px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// Sign in button
+:host ::ng-deep .signin-btn {
+  width: 100%;
+  margin-top: 12px;
+}
+
+// Signup link
+.signup {
+  margin-top: 18px;
+  color: #64748b;
+  font-size: 14px;
+
+  a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 600;
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+@media (max-width: 500px) {
+  .login-card {
+    width: 90%;
+  }
+}

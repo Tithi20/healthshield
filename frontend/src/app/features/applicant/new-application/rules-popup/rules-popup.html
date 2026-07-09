@@ -1,0 +1,52 @@
+<div class="rules-overlay" (click)="onOverlayClick($event)">
+  <div class="rules-modal">
+    <!-- ── Header (sticky, flex-shrink:0) ──────────────────────────────── -->
+    <div class="rules-header">
+      <div class="rules-title-block">
+        <div class="rules-shield-icon">
+          <i class="pi pi-shield"></i>
+        </div>
+        <div>
+          <h2>HealthShield Policy Rules</h2>
+          <p>{{ ruleCount }} eligibility rules — read before you apply</p>
+        </div>
+      </div>
+      <button class="rules-close-btn" (click)="close.emit()" title="Close">
+        <i class="pi pi-times"></i>
+      </button>
+    </div>
+
+    <!-- ── Body (scrollable) ────────────────────────────────────────────── -->
+    <div class="rules-body">
+      <div class="rules-intro">
+        Your application is automatically evaluated against each of these conditions during
+        underwriting review. Rules that apply to your profile will be flagged and reviewed by our
+        team.
+      </div>
+
+      <ol class="rules-list">
+        @for (rule of rules; track rule.number) {
+          <li class="rules-item">
+            <span class="rule-num">{{ rule.number }}</span>
+            <div class="rule-content">
+              <span class="rule-id">{{ rule.id }}</span>
+              <span class="rule-text">{{ rule.text }}</span>
+            </div>
+          </li>
+        }
+      </ol>
+    </div>
+
+    <!-- ── Footer (sticky, flex-shrink:0) ──────────────────────────────── -->
+    <div class="rules-footer">
+      <span class="footer-note">
+        <i class="pi pi-info-circle"></i>
+        Rules enforced automatically during underwriting review
+      </span>
+      <button class="download-btn" (click)="downloadPdf()">
+        <i class="pi pi-download"></i>
+        Download PDF
+      </button>
+    </div>
+  </div>
+</div>

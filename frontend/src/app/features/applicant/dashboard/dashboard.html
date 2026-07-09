@@ -1,0 +1,115 @@
+<div class="dashboard-home">
+
+  <!-- Greeting -->
+  <div class="greeting">
+    <div>
+      <h1>Good day, {{ userName }} 👋</h1>
+      <p>Here's an overview of your health insurance applications.</p>
+    </div>
+    <a routerLink="/applicant/new-application">
+      <p-button label="New Application" icon="pi pi-plus" styleClass="new-app-btn"></p-button>
+    </a>
+  </div>
+
+  <!-- Stat cards -->
+  @if (isLoading) {
+    <div class="stats-grid">
+      @for (i of [1,2,3,4]; track i) {
+        <div class="stat-card"><p-skeleton height="80px" borderRadius="14px"></p-skeleton></div>
+      }
+    </div>
+  } @else {
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="pi pi-file"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ stats.total }}</span>
+          <span class="stat-label">Total Applications</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber"><i class="pi pi-clock"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ stats.underReview }}</span>
+          <span class="stat-label">Under Review</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="pi pi-check-circle"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ stats.approved }}</span>
+          <span class="stat-label">Approved</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon slate"><i class="pi pi-pencil"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ stats.draft }}</span>
+          <span class="stat-label">Saved Drafts</span>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Quick actions -->
+  <div class="section-title">Quick actions</div>
+  <div class="quick-actions">
+    <a routerLink="/applicant/new-application" class="action-card blue-card">
+      <i class="pi pi-file-plus"></i>
+      <span>New Application</span>
+      <small>Upload & submit a PDF</small>
+    </a>
+    <a routerLink="/applicant/history" class="action-card teal-card">
+      <i class="pi pi-history"></i>
+      <span>View History</span>
+      <small>Track all submissions</small>
+    </a>
+    <a routerLink="/applicant/support" class="action-card purple-card">
+      <i class="pi pi-question-circle"></i>
+      <span>Support & FAQ</span>
+      <small>Get answers quickly</small>
+    </a>
+  </div>
+
+  <!-- Recent applications -->
+  <div class="section-title">Recent applications</div>
+
+  @if (isLoading) {
+    <p-skeleton height="160px" borderRadius="14px"></p-skeleton>
+  } @else if (recentApplications.length === 0) {
+    <div class="empty-state">
+      <i class="pi pi-inbox"></i>
+      <p>No applications yet.</p>
+      <a routerLink="/applicant/new-application">
+        <p-button label="Start your first application" [text]="true"></p-button>
+      </a>
+    </div>
+  } @else {
+    <div class="recent-table">
+      <div class="table-header">
+        <span>Application ID</span>
+        <span>Date</span>
+        <span>Coverage</span>
+        <span>Status</span>
+        <span></span>
+      </div>
+      @for (app of recentApplications; track app.id) {
+        <div class="table-row">
+          <span class="app-id">{{ app.application_number }}</span>
+          <span class="app-date">{{ app.submitted_at | date: 'dd MMM yyyy' }}</span>
+          <span class="app-coverage">
+            {{ app.coverage_amount ? '₹' + (app.coverage_amount / 100000 | number:'1.0-0') + 'L' : '—' }}
+          </span>
+          <span>
+            <p-tag
+              [value]="getStatusLabel(app.status)"
+              [severity]="getSeverity(app.status)">
+            </p-tag>
+          </span>
+          <a [routerLink]="['/applicant/history']" class="view-link">View →</a>
+        </div>
+      }
+    </div>
+  }
+
+</div>

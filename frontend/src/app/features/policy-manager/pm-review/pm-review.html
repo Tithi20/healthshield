@@ -1,0 +1,416 @@
+<!-- DECISION DIALOGS -->
+
+<!-- APPROVE -->
+@if (showApproveDialog) {
+  <div class="dialog-overlay">
+    <div class="dialog">
+      <div class="dialog-icon approve"><i class="pi pi-check-circle"></i></div>
+      <h3>Approve this application?</h3>
+      <p>The application will be forwarded to the Main Manager for final sign-off.</p>
+      @if (application) {
+        <div class="dialog-detail">
+          <span>Applicant</span>
+          <span>{{ application.applicantName }} — {{ application.applicationNumber }}</span>
+        </div>
+      }
+      <label class="dlg-remarks-label">Remarks (optional)</label>
+      <textarea
+        class="dlg-remarks-textarea"
+        [(ngModel)]="remarks"
+        placeholder="Add any notes for this approval..."
+      ></textarea>
+      <div class="dialog-footer">
+        <button class="dlg-cancel" (click)="closeAllDialogs()" [disabled]="isSubmittingDecision">
+          Cancel
+        </button>
+        <button
+          class="dlg-confirm green"
+          (click)="confirmApprove()"
+          [disabled]="isSubmittingDecision"
+        >
+          @if (isSubmittingDecision) {
+            <i class="pi pi-spin pi-spinner"></i>
+          } @else {
+            <i class="pi pi-check-circle"></i>
+          }
+          Confirm approval
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ESCALATE -->
+@if (showEscalateDialog) {
+  <div class="dialog-overlay">
+    <div class="dialog">
+      <div class="dialog-icon escalate"><i class="pi pi-arrow-up-right"></i></div>
+      <h3>Escalate to Main Manager</h3>
+      <p>
+        Select the reason for escalation. Once confirmed, you can no longer approve or reject this
+        application.
+      </p>
+      <select class="dlg-select" [(ngModel)]="selectedEscalationReason">
+        <option value="">Select a reason...</option>
+        @for (reason of escalationReasons; track reason) {
+          <option [value]="reason">{{ reason }}</option>
+        }
+      </select>
+      <label class="dlg-remarks-label">Remarks (optional)</label>
+      <textarea
+        class="dlg-remarks-textarea"
+        [(ngModel)]="remarks"
+        placeholder="Add any notes for the Main Manager..."
+      ></textarea>
+      <div class="lock-warning">
+        <i class="pi pi-lock"></i>
+        <span
+          >Once escalated, this application is locked — you can no longer approve or reject it
+          directly.</span
+        >
+      </div>
+      <div class="dialog-footer">
+        <button class="dlg-cancel" (click)="closeAllDialogs()" [disabled]="isSubmittingDecision">
+          Cancel
+        </button>
+        <button
+          class="dlg-confirm purple"
+          (click)="confirmEscalate()"
+          [disabled]="!selectedEscalationReason || isSubmittingDecision"
+        >
+          @if (isSubmittingDecision) {
+            <i class="pi pi-spin pi-spinner"></i>
+          } @else {
+            <i class="pi pi-arrow-up-right"></i>
+          }
+          Confirm escalation
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- REJECT -->
+@if (showRejectDialog) {
+  <div class="dialog-overlay">
+    <div class="dialog">
+      <div class="dialog-icon reject"><i class="pi pi-times-circle"></i></div>
+      <h3>Reject this application?</h3>
+      <p>The applicant will be notified with the reason below. This action cannot be undone.</p>
+      <label class="dlg-remarks-label"
+        >Rejection reason <span class="dlg-required">(required, min 10 characters)</span></label
+      >
+      <textarea
+        class="reject-textarea"
+        [(ngModel)]="rejectReason"
+        placeholder="e.g. Coverage amount exceeds eligibility limit for declared annual income..."
+      ></textarea>
+      @if (rejectReason.length > 0 && !isRejectReasonValid) {
+        <span class="reject-hint"
+          >{{ 10 - rejectReason.trim().length }} more characters needed</span
+        >
+      }
+      <label class="dlg-remarks-label">Additional remarks (optional)</label>
+      <textarea
+        class="dlg-remarks-textarea"
+        [(ngModel)]="remarks"
+        placeholder="Any further notes for this rejection..."
+      ></textarea>
+      <div class="dialog-footer">
+        <button class="dlg-cancel" (click)="closeAllDialogs()" [disabled]="isSubmittingDecision">
+          Cancel
+        </button>
+        <button
+          class="dlg-confirm red"
+          (click)="confirmReject()"
+          [disabled]="!isRejectReasonValid || isSubmittingDecision"
+        >
+          @if (isSubmittingDecision) {
+            <i class="pi pi-spin pi-spinner"></i>
+          } @else {
+            <i class="pi pi-times-circle"></i>
+          }
+          Reject application
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- SUCCESS SCREEN -->
+@if (showSuccessScreen) {
+  <div class="success-screen">
+    <div class="success-card">
+      <div class="success-icon" [ngClass]="decisionResultType">
+        @if (decisionResultType === 'approved') {
+          <i class="pi pi-check-circle"></i>
+        }
+        @if (decisionResultType === 'escalated') {
+          <i class="pi pi-arrow-up-right"></i>
+        }
+        @if (decisionResultType === 'rejected') {
+          <i class="pi pi-times-circle"></i>
+        }
+      </div>
+      <h3>
+        @if (decisionResultType === 'approved') {
+          Application approved
+        }
+        @if (decisionResultType === 'escalated') {
+          Application escalated
+        }
+        @if (decisionResultType === 'rejected') {
+          Application rejected
+        }
+      </h3>
+      <p>{{ decisionResultMessage }}</p>
+      <button class="back-to-queue-btn" (click)="backToQueue()">
+        <i class="pi pi-arrow-left"></i> Back to Queue
+      </button>
+    </div>
+  </div>
+}
+
+<!-- MAIN REVIEW LAYOUT -->
+@if (!showSuccessScreen) {
+  <div class="review-page">
+    <div class="review-topbar">
+      <button class="back-btn" (click)="goBack()"><i class="pi pi-arrow-left"></i> Back</button>
+      <div class="breadcrumb">
+        Applications <span class="sep">›</span>
+        <strong
+          >{{ application?.applicantName || 'Loading...' }} —
+          {{ application?.applicationNumber || '' }}</strong
+        >
+      </div>
+      <div class="topbar-right">
+        <span class="pill" [ngClass]="getStatusPillClass()">
+          <span class="status-dot" [ngClass]="getStatusDotClass()"></span>
+          {{ getStatusPillLabel() }}
+        </span>
+        @if (aiAnalysis) {
+          <span class="pill" [ngClass]="getRiskChipClass()">
+            <i class="pi pi-shield"></i> {{ getRiskChipLabel() }}
+          </span>
+        }
+      </div>
+    </div>
+
+    @if (loadError) {
+      <div class="page-error">
+        <i class="pi pi-exclamation-triangle"></i>
+        <p>{{ loadError }}</p>
+        <button (click)="loadReviewData()">Try again</button>
+      </div>
+    } @else {
+      <div class="review-body">
+        <!-- LEFT: PDF -->
+        <div class="col col-pdf">
+          <div class="col-header"><i class="pi pi-file-pdf"></i> PDF Document</div>
+          <div class="pdf-area">
+            @if (isLoadingPdf) {
+              <div class="pdf-spinner">
+                <i class="pi pi-spin pi-spinner"></i><span>Loading PDF...</span>
+              </div>
+            } @else if (pdfLoadError) {
+              <div class="pdf-spinner error">
+                <i class="pi pi-exclamation-triangle"></i><span>{{ pdfLoadError }}</span>
+              </div>
+            } @else {
+              <iframe [src]="safePdfUrl" class="pdf-iframe" title="Application PDF"></iframe>
+            }
+          </div>
+        </div>
+
+        <!-- MIDDLE: AI + OCR -->
+        <div class="col col-middle">
+          <div class="mid-half">
+            <div class="col-header">
+              <i class="pi pi-sparkles"></i> AI Analysis
+              @if (aiAnalysis) {
+                <span class="provider-tag">via {{ aiAnalysis.llmProvider }}</span>
+              }
+            </div>
+            <div class="mid-scroll">
+              @if (isLoadingReview) {
+                <div class="ai-loading">
+                  <i class="pi pi-spin pi-spinner"></i><span>Running AI risk analysis...</span>
+                </div>
+              } @else if (aiAnalysis) {
+                <div class="ai-block">
+                  <div class="ai-block-title">A. Application Summary</div>
+                  <p class="ai-summary-text">{{ aiAnalysis.summary }}</p>
+                </div>
+
+                <div class="ai-block">
+                  <div class="ai-block-title">B. Risk Factors</div>
+                  <div class="risk-factors-list">
+                    @for (factor of aiAnalysis.riskFactors; track factor.text) {
+                      <div class="rf-item" [ngClass]="getRiskFactorClass(factor.type)">
+                        <i [class]="getRiskFactorIcon(factor.type)"></i>
+                        <span>{{ factor.text }}</span>
+                      </div>
+                    }
+                    @if (aiAnalysis.riskFactors.length === 0) {
+                      <p class="ai-empty-text">No specific risk factors identified.</p>
+                    }
+                  </div>
+                </div>
+
+                <div class="ai-block">
+                  <div class="ai-block-title">C. Escalation Assessment</div>
+                  @if (aiAnalysis.escalationTriggers.length > 0) {
+                    <div class="esc-block">
+                      <div class="esc-title">
+                        <i class="pi pi-arrow-up-right"></i>
+                        Escalation recommended —
+                        {{ aiAnalysis.escalationTriggers.length }} trigger(s) detected
+                      </div>
+                      @for (trigger of aiAnalysis.escalationTriggers; track trigger.reason) {
+                        <div class="esc-item">
+                          <strong>{{ trigger.reason }} —</strong> {{ trigger.explanation }}
+                        </div>
+                      }
+                    </div>
+                  } @else {
+                    <div class="esc-none">
+                      <i class="pi pi-check-circle"></i>
+                      <span>No escalation triggers detected.</span>
+                    </div>
+                  }
+                </div>
+
+                <div class="ai-block">
+                  <div class="ai-block-title">D. Risk Score Breakdown</div>
+                  <div class="rec-box">
+                    <div class="rec-title">Risk Contributors</div>
+                    @for (item of aiAnalysis.scoreBreakdown; track item.contributor) {
+                      <div class="contrib-item" [ngClass]="item.sign === '+' ? 'ci-bad' : 'ci-ok'">
+                        <i [class]="item.sign === '+' ? 'pi pi-arrow-up' : 'pi pi-arrow-down'"></i>
+                        <span>{{ item.contributor }} ({{ item.sign }}{{ item.points }} pts)</span>
+                      </div>
+                    }
+                    <div class="rec-verdict" [style.color]="riskScoreColor">
+                      Overall recommendation: {{ aiAnalysis.recommendation }}
+                    </div>
+                  </div>
+                </div>
+              } @else if (loadError) {
+                <p class="ai-empty-text">AI analysis unavailable.</p>
+              }
+            </div>
+          </div>
+
+          <div class="mid-half">
+            <div class="col-header">
+              <i class="pi pi-list-check"></i> Extracted Details
+              <span class="provider-tag">read-only — OCR via AI</span>
+            </div>
+            <div class="mid-scroll">
+              @if (isLoadingReview) {
+                <div class="ai-loading">
+                  <i class="pi pi-spin pi-spinner"></i><span>Loading extracted fields...</span>
+                </div>
+              } @else if (sections) {
+                @for (sectionKey of sectionKeys; track sectionKey) {
+                  <div class="ocr-section">
+                    <div class="ocr-sec-title">{{ sectionLabels[sectionKey] }}</div>
+                    @for (entry of getSectionEntries(sectionKey); track entry.label) {
+                      <div class="ocr-row">
+                        <span class="ocr-key">{{ entry.label }}</span>
+                        <span class="ocr-val">{{ entry.value }}</span>
+                      </div>
+                    }
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: DECISION PANEL — 3 zones -->
+        <div class="col col-decision">
+          <div class="col-header"><i class="pi pi-verified"></i> Decision</div>
+
+          <!-- Zone 1: Risk gauge — compact, fixed height -->
+          <div class="dec-top">
+            <div class="rbs-title">Risk Score</div>
+            @if (aiAnalysis) {
+              <div class="risk-score-row">
+                <span class="risk-num" [style.color]="riskScoreColor">{{
+                  aiAnalysis.riskScore
+                }}</span>
+                <span class="risk-denom">/ 100</span>
+              </div>
+              <span class="risk-label-chip" [ngClass]="getRiskChipClass()">{{
+                getRiskChipLabel()
+              }}</span>
+              <div class="bar-track">
+                <div class="bar-segments">
+                  <div class="seg seg-low"></div>
+                  <div class="seg seg-med"></div>
+                  <div class="seg seg-high"></div>
+                </div>
+                <div
+                  class="bar-needle"
+                  [style.left.%]="riskNeedlePosition"
+                  [style.background]="riskScoreColor"
+                ></div>
+              </div>
+              <div class="bar-legend">
+                <span>0 — Low</span><span>50 — Med</span><span>80+ — High</span>
+              </div>
+            } @else {
+              <div class="risk-score-row">
+                <span class="risk-num" style="color: #94a3b8">—</span>
+              </div>
+            }
+          </div>
+
+          <!-- Zone 2: Underwriting panel — fills remaining space, scrolls internally -->
+          @if (!isLoadingReview) {
+            <div class="uw-section">
+              <div class="uw-section-header"><i class="pi pi-shield"></i> Policy Rules Check</div>
+              <div class="uw-scroll">
+                <app-underwriting-panel [result]="underwritingResult"></app-underwriting-panel>
+              </div>
+            </div>
+          }
+
+          <!-- Zone 3: Locked banner + buttons — always pinned at bottom -->
+          <div class="dec-bottom">
+            @if (!isLoadingReview && !isActionable && application) {
+              <div class="locked-banner">
+                <i class="pi pi-lock"></i>
+                <span>{{ lockedReasonText }}</span>
+              </div>
+            }
+            <div class="dec-buttons">
+              <button
+                class="dec-btn btn-approve"
+                (click)="openApproveDialog()"
+                [disabled]="isLoadingReview || !isActionable"
+              >
+                <i class="pi pi-check-circle"></i> Approve Application
+              </button>
+              <button
+                class="dec-btn btn-escalate"
+                (click)="openEscalateDialog()"
+                [disabled]="isLoadingReview || !isActionable"
+              >
+                <i class="pi pi-arrow-up-right"></i> Escalate to Manager
+              </button>
+              <button
+                class="dec-btn btn-reject"
+                (click)="openRejectDialog()"
+                [disabled]="isLoadingReview || !isActionable"
+              >
+                <i class="pi pi-times-circle"></i> Reject Application
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+}

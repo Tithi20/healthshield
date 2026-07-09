@@ -1,0 +1,338 @@
+// ── Design tokens ─────────────────────────────────────────────────────────────
+$red: #a32d2d;
+$red-bg: #fcebeb;
+$purple: #7c3aed;
+$purp-bg: #eeedfe;
+$amber: #d97706;
+$amb-bg: #faeeda;
+$green: #16a34a;
+$grn-bg: #eaf3de;
+$navy: #1e3a5f;
+$dark: #1e293b;
+$mid: #64748b;
+$border: rgba(200, 220, 255, 0.35);
+$radius: 8px;
+
+// ── Loading state ─────────────────────────────────────────────────────────────
+.uw-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  color: $mid;
+  font-size: 12px;
+  i {
+    font-size: 14px;
+  }
+}
+
+// ── Summary banner ────────────────────────────────────────────────────────────
+// Layout: flex column — text row on top, chips row below.
+// This prevents overflow when the text is long.
+.uw-banner {
+  display: flex;
+  flex-direction: column; // ← column, not row
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: $radius;
+  margin-bottom: 8px;
+  border-left: 3px solid transparent;
+
+  &.banner-reject {
+    background: $red-bg;
+    border-left-color: $red;
+    color: $red;
+  }
+  &.banner-escalate {
+    background: $purp-bg;
+    border-left-color: $purple;
+    color: $purple;
+  }
+  &.banner-flag {
+    background: $amb-bg;
+    border-left-color: $amber;
+    color: $amber;
+  }
+  &.banner-ok {
+    background: $grn-bg;
+    border-left-color: $green;
+    color: $green;
+  }
+}
+
+// Row 1: icon + summary text — always on its own line
+.banner-row1 {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+
+  > i {
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+}
+
+.banner-text {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+// Row 2: count chips — always on their own line below the text
+.banner-row2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-left: 20px; // indent to align under text (past the icon)
+}
+
+.count-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &.chip-reject {
+    background: $red;
+    color: #fff;
+  }
+  &.chip-escalate {
+    background: $purple;
+    color: #fff;
+  }
+  &.chip-flag {
+    background: $amber;
+    color: #fff;
+  }
+}
+
+// ── Clean (all rules passed) state ───────────────────────────────────────────
+.uw-clean {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 8px;
+  text-align: center;
+  color: $green;
+
+  i {
+    font-size: 24px;
+  }
+  p {
+    font-size: 12px;
+    color: $mid;
+    margin: 0;
+  }
+}
+
+// ── Accordion ─────────────────────────────────────────────────────────────────
+.uw-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.uw-group {
+  border-radius: $radius;
+  border: 1px solid $border;
+  overflow: hidden;
+
+  &.cat-reject {
+    border-color: rgba(163, 45, 45, 0.2);
+  }
+  &.cat-escalate {
+    border-color: rgba(124, 58, 237, 0.2);
+  }
+  &.cat-flag {
+    border-color: rgba(217, 119, 6, 0.2);
+  }
+}
+
+.group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s;
+
+  &:hover {
+    background: rgba(200, 220, 255, 0.12);
+  }
+  > i {
+    font-size: 11px;
+    color: $mid;
+  }
+}
+
+.group-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.group-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+
+  &.cat-reject {
+    background: $red;
+  }
+  &.cat-escalate {
+    background: $purple;
+  }
+  &.cat-flag {
+    background: $amber;
+  }
+}
+
+.group-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: $dark;
+}
+
+.group-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+
+  &.cat-reject {
+    background: $red-bg;
+    color: $red;
+  }
+  &.cat-escalate {
+    background: $purp-bg;
+    color: $purple;
+  }
+  &.cat-flag {
+    background: $amb-bg;
+    color: $amber;
+  }
+}
+
+// ── Individual violations ─────────────────────────────────────────────────────
+.group-body {
+  border-top: 1px solid $border;
+}
+
+.violation-row {
+  padding: 8px 10px 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-left: 2px solid transparent;
+
+  &:not(:last-child) {
+    border-bottom: 1px solid $border;
+  }
+
+  &.level-reject {
+    border-left-color: $red;
+    background: rgba(163, 45, 45, 0.03);
+  }
+  &.level-escalate {
+    border-left-color: $purple;
+    background: rgba(124, 58, 237, 0.03);
+  }
+  &.level-flag {
+    border-left-color: $amber;
+    background: rgba(217, 119, 6, 0.03);
+  }
+}
+
+.v-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.level-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+  white-space: nowrap;
+
+  i {
+    font-size: 9px;
+  }
+
+  &.level-reject {
+    background: $red-bg;
+    color: $red;
+  }
+  &.level-escalate {
+    background: $purp-bg;
+    color: $purple;
+  }
+  &.level-flag {
+    background: $amb-bg;
+    color: $amber;
+  }
+}
+
+.rule-id {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 10px;
+  color: $mid;
+  background: rgba(100, 116, 139, 0.08);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.v-right {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.v-message {
+  font-size: 11.5px;
+  color: $dark;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.v-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.v-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.5px;
+}
+
+.meta-label {
+  color: $mid;
+  font-weight: 600;
+}
+.meta-val {
+  color: $dark;
+  font-weight: 500;
+}

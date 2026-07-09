@@ -1,0 +1,196 @@
+<div class="mm-history">
+  <div class="page-header">
+    <div>
+      <h1>Decision History</h1>
+      <p>Every final decision you've made, alongside the Policy Manager's original call.</p>
+    </div>
+    <button class="refresh-btn" (click)="loadHistory()" [disabled]="isLoading">
+      <i class="pi pi-refresh" [class.spin]="isLoading"></i> Refresh
+    </button>
+  </div>
+
+  @if (isLoading) {
+    <div class="card">
+      <div class="skeleton-rows">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+          <div class="skeleton-row">
+            <p-skeleton width="160px" height="16px" borderRadius="6px"></p-skeleton>
+            <p-skeleton width="110px" height="16px" borderRadius="6px"></p-skeleton>
+            <p-skeleton width="70px" height="16px" borderRadius="6px"></p-skeleton>
+            <p-skeleton width="90px" height="22px" borderRadius="12px"></p-skeleton>
+            <p-skeleton width="70px" height="30px" borderRadius="8px"></p-skeleton>
+          </div>
+        }
+      </div>
+    </div>
+  } @else if (loadError) {
+    <div class="empty-state error-state">
+      <i class="pi pi-exclamation-triangle"></i>
+      <p>{{ loadError }}</p>
+      <button class="retry-btn" (click)="loadHistory()">Try again</button>
+    </div>
+  } @else {
+    <div class="filter-row">
+      <button class="filter-tab" [class.active]="activeTab === 'all'" (click)="setTab('all')">
+        All ({{ allCount }})
+      </button>
+      <button
+        class="filter-tab tab-approved"
+        [class.active]="activeTab === 'approved'"
+        (click)="setTab('approved')"
+      >
+        Approved ({{ approvedCount }})
+      </button>
+      <button
+        class="filter-tab tab-rejected"
+        [class.active]="activeTab === 'rejected'"
+        (click)="setTab('rejected')"
+      >
+        Rejected ({{ rejectedCount }})
+      </button>
+    </div>
+
+    @if (filteredDecisions.length === 0) {
+      <div class="empty-state">
+        <i class="pi pi-history"></i>
+        <p>
+          @if (activeTab === 'all') {
+            You haven't made any final decisions yet. Head to the Escalated Queue to get started.
+          } @else {
+            No {{ activeTab }} decisions yet.
+          }
+        </p>
+      </div>
+    } @else {
+      <div class="card">
+        <div class="table-header">
+          <span>#</span>
+          <span>Applicant</span>
+          <span>PM's Decision</span>
+          <span>Final Decision</span>
+          <span>Coverage</span>
+          <span></span>
+        </div>
+
+        @for (d of filteredDecisions; track d.id; let i = $index) {
+          <div class="table-row" (click)="viewDetail(d)">
+            <span class="row-num">{{ i + 1 }}</span>
+            <div class="applicant-cell">
+              <div class="av">{{ d.full_name?.charAt(0) || '?' }}</div>
+              <div>
+                <div class="applicant-name">{{ d.full_name || 'Unknown' }}</div>
+                <div class="application-number">{{ d.application_number }}</div>
+              </div>
+            </div>
+            <span>
+              <span class="decision-badge small" [ngClass]="getPmBadgeClass(d.pm_decision)">
+                {{ getPmLabel(d.pm_decision) }}
+              </span>
+            </span>
+            <span>
+              <span class="decision-badge" [ngClass]="getDecisionBadgeClass(d.decision)">
+                <i [class]="getDecisionIcon(d.decision)"></i>
+                {{ getDecisionLabel(d.decision) }}
+              </span>
+            </span>
+            <span class="coverage">{{ formatCoverage(d.coverage_amount) }}</span>
+            <button class="view-btn" (click)="$event.stopPropagation(); viewDetail(d)">
+              <i class="pi pi-eye"></i> View
+            </button>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>
+
+@if (showDetail && selectedDecision) {
+  <div class="dialog-overlay" (click)="showDetail = false">
+    <div class="dialog" (click)="$event.stopPropagation()">
+      <div class="dialog-header">
+        <div>
+          <h3>{{ selectedDecision.full_name || 'Unknown' }}</h3>
+          <p class="dialog-subtitle">
+            {{ selectedDecision.application_number }} ·
+            {{ formatCoverage(selectedDecision.coverage_amount) }}
+          </p>
+        </div>
+        <button class="dialog-close" (click)="showDetail = false">
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+
+      <div class="dialog-body">
+        <div class="comparison-grid">
+          <div class="comparison-col pm-col">
+            <div class="comparison-title"><i class="pi pi-sitemap"></i> Policy Manager</div>
+            <div class="comparison-name">{{ selectedDecision.pm_name || 'Unknown' }}</div>
+            <span class="decision-badge" [ngClass]="getPmBadgeClass(selectedDecision.pm_decision)">
+              {{ getPmLabel(selectedDecision.pm_decision) }}
+            </span>
+            <div class="comparison-date">{{ formatDateTime(selectedDecision.pm_decided_at) }}</div>
+
+            @if (
+              selectedDecision.pm_decision === 'escalated' && selectedDecision.pm_escalation_reason
+            ) {
+              <div class="comparison-reason">
+                <div class="reason-label">Escalation reason</div>
+                <div class="reason-text">{{ selectedDecision.pm_escalation_reason }}</div>
+              </div>
+            }
+            @if (selectedDecision.pm_remarks) {
+              <div class="comparison-reason">
+                <div class="reason-label">PM remarks</div>
+                <div class="reason-text">"{{ selectedDecision.pm_remarks }}"</div>
+              </div>
+            }
+          </div>
+
+          <div class="comparison-arrow">
+            <i class="pi pi-arrow-right"></i>
+          </div>
+
+          <div class="comparison-col mm-col">
+            <div class="comparison-title"><i class="pi pi-verified"></i> Your Final Decision</div>
+            <div class="comparison-name">You</div>
+            <span
+              class="decision-badge"
+              [ngClass]="getDecisionBadgeClass(selectedDecision.decision)"
+            >
+              <i [class]="getDecisionIcon(selectedDecision.decision)"></i>
+              {{ getDecisionLabel(selectedDecision.decision) }}
+            </span>
+            <div class="comparison-date">{{ formatDateTime(selectedDecision.created_at) }}</div>
+
+            @if (selectedDecision.decision === 'rejected' && selectedDecision.reason) {
+              <div class="comparison-reason">
+                <div class="reason-label">Rejection reason</div>
+                <div class="reason-text">{{ selectedDecision.reason }}</div>
+              </div>
+            }
+            @if (selectedDecision.remarks) {
+              <div class="comparison-reason">
+                <div class="reason-label">Your remarks</div>
+                <div class="reason-text">"{{ selectedDecision.remarks }}"</div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label">Risk Level</span>
+          <span class="risk-chip" [ngClass]="getRiskClass(selectedDecision.risk_level)">
+            {{ getRiskLabel(selectedDecision.risk_level) }}
+            @if (selectedDecision.risk_score !== null) {
+              ({{ selectedDecision.risk_score }}/100)
+            }
+          </span>
+        </div>
+      </div>
+
+      <div class="dialog-footer">
+        <button class="secondary-btn" (click)="showDetail = false">Close</button>
+      </div>
+    </div>
+  </div>
+}

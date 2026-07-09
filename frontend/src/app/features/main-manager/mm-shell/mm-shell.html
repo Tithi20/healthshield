@@ -1,0 +1,98 @@
+<p-toast position="top-right"></p-toast>
+
+<p-dialog
+  [(visible)]="showLogoutConfirm"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [style]="{ width: '380px' }"
+  header="Sign Out"
+>
+  <div class="confirm-body">
+    <div class="confirm-icon logout-icon">
+      <i class="pi pi-sign-out"></i>
+    </div>
+    <h3>Sign out of HealthShield?</h3>
+    <p>You will be returned to the login screen.</p>
+  </div>
+  <div class="confirm-footer">
+    <button class="secondary-btn" (click)="showLogoutConfirm = false">Cancel</button>
+    <button class="danger-btn" (click)="confirmLogout()">
+      <i class="pi pi-sign-out"></i> Sign Out
+    </button>
+  </div>
+</p-dialog>
+
+<div class="shell" [class.sidebar-collapsed]="!sidebarOpen()">
+  <header class="navbar">
+    <div class="navbar-left">
+      <button
+        class="hamburger"
+        (click)="toggleSidebar()"
+        pTooltip="Toggle menu"
+        tooltipPosition="right"
+      >
+        <i class="pi pi-bars"></i>
+      </button>
+      <div class="brand">
+        <i class="pi pi-shield brand-icon"></i>
+        <span class="brand-name">HealthShield</span>
+      </div>
+    </div>
+
+    <div class="navbar-right">
+      <div class="user-chip">
+        <p-avatar [label]="userInitials" styleClass="user-avatar mm-avatar" shape="circle">
+        </p-avatar>
+        <div class="user-info">
+          <span class="user-name">{{ userName }}</span>
+          <span class="user-role">Main Manager</span>
+        </div>
+      </div>
+      <button
+        class="logout-btn"
+        (click)="openLogoutConfirm()"
+        pTooltip="Sign out"
+        tooltipPosition="left"
+      >
+        <i class="pi pi-sign-out"></i>
+      </button>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <nav class="sidebar-nav">
+      @for (item of navItems; track item.route) {
+        <a
+          class="nav-item"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [pTooltip]="!sidebarOpen() ? item.label : ''"
+          tooltipPosition="right"
+        >
+          <i [class]="item.icon"></i>
+          <span class="nav-label">{{ item.label }}</span>
+          @if (item.hasBadge && pendingCount() > 0) {
+            <span class="nav-badge">{{ pendingCount() }}</span>
+          }
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <a
+        class="nav-item settings-item"
+        routerLink="/manager/settings"
+        [pTooltip]="!sidebarOpen() ? 'Settings' : ''"
+        tooltipPosition="right"
+      >
+        <i class="pi pi-cog"></i>
+        <span class="nav-label">Settings</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

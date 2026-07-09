@@ -1,0 +1,241 @@
+$blue: #3b82f6;
+$dark: #1e3a5f;
+$light: #eef6ff;
+$purple: #7c3aed;
+$red: #ef4444;
+
+.pm-support {
+  max-width: 780px;
+}
+
+.page-header {
+  margin-bottom: 20px;
+  h1 {
+    font-size: 20px;
+    font-weight: 700;
+    color: $dark;
+    margin: 0 0 2px;
+  }
+  p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+  }
+}
+
+// ── AI note banner ─────────────────────────────────────────────────────────
+.ai-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: $light;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  font-size: 12px;
+  color: #1e40af;
+
+  i {
+    font-size: 14px;
+    color: $blue;
+    flex-shrink: 0;
+  }
+}
+
+// ── Accordion ─────────────────────────────────────────────────────────────────
+.accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.accordion-item {
+  background: #fff;
+  border: 1px solid rgba(200, 220, 255, 0.6);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+
+  &.open {
+    border-color: #bfdbfe;
+    box-shadow: 0 2px 10px rgba(33, 74, 145, 0.06);
+  }
+}
+
+.accordion-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+
+  &:hover {
+    background: #fafcff;
+  }
+
+  i {
+    font-size: 12px;
+    color: #94a3b8;
+    flex-shrink: 0;
+  }
+}
+
+.q-number {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: $light;
+  color: $blue;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.q-text {
+  flex: 1;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: $dark;
+  line-height: 1.4;
+}
+
+.accordion-body {
+  padding: 0 18px 18px 52px;
+}
+
+.answer-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  li {
+    position: relative;
+    padding-left: 16px;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.65;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: $blue;
+    }
+  }
+}
+
+// ── Skeleton ──────────────────────────────────────────────────────────────────
+.skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton-item {
+  background: #fff;
+  border: 1px solid rgba(200, 220, 255, 0.6);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+// ── Empty / error states ──────────────────────────────────────────────────────
+.empty-state {
+  text-align: center;
+  padding: 50px 20px;
+  color: #94a3b8;
+  background: #fff;
+  border: 1px solid rgba(200, 220, 255, 0.6);
+  border-radius: 14px;
+  i {
+    font-size: 36px;
+    display: block;
+    margin-bottom: 10px;
+  }
+  p {
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+}
+
+.error-state {
+  border-color: #fecaca;
+  i {
+    color: $red;
+  }
+}
+
+.retry-btn {
+  padding: 7px 16px;
+  border: 1px solid rgba(200, 220, 255, 0.9);
+  background: transparent;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: $blue;
+  cursor: pointer;
+  &:hover {
+    background: $light;
+  }
+}
+
+// ── Contact card ──────────────────────────────────────────────────────────────
+.contact-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid rgba(200, 220, 255, 0.6);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-top: 20px;
+}
+
+.contact-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: $light;
+  color: $blue;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  i {
+    font-size: 18px;
+  }
+}
+
+.contact-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: $dark;
+  margin-bottom: 2px;
+}
+.contact-text {
+  font-size: 12px;
+  color: #64748b;
+  a {
+    color: $blue;
+    text-decoration: none;
+    font-weight: 600;
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

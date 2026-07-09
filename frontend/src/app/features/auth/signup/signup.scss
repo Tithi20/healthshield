@@ -1,0 +1,323 @@
+// ── Host & background — identical to login ────────────────────────────────────
+:host {
+  display: block;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f7fbff 0%, #eef6ff 50%, #e8f3ff 100%);
+}
+
+.signup-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px 16px;
+}
+
+// ── Card ──────────────────────────────────────────────────────────────────────
+.signup-card {
+  width: 460px;
+  padding: 28px 24px;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 8px 30px rgba(33, 74, 145, 0.12);
+  text-align: center;
+  border: 1px solid rgba(200, 220, 255, 0.6);
+}
+
+// ── Logo ──────────────────────────────────────────────────────────────────────
+.logo {
+  margin-bottom: 12px;
+  i {
+    font-size: 36px;
+    color: #3b82f6;
+  }
+}
+
+// ── Title & subtitle ──────────────────────────────────────────────────────────
+h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 650;
+  color: #1e3a5f;
+}
+
+.subtitle {
+  margin-top: 6px;
+  margin-bottom: 24px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+// ── Step indicator ────────────────────────────────────────────────────────────
+.steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 28px;
+  gap: 0;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  .step-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+    border: 2px solid transparent;
+  }
+
+  span {
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 500;
+    transition: color 0.25s ease;
+  }
+
+  // Active step
+  &.active .step-circle {
+    background: #3b82f6;
+    color: #ffffff;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+  }
+
+  &.active span {
+    color: #1e3a5f;
+    font-weight: 600;
+  }
+
+  // Completed step
+  &.done .step-circle {
+    background: #22c55e;
+    color: #ffffff;
+    border-color: #22c55e;
+  }
+
+  &.done span {
+    color: #22c55e;
+  }
+}
+
+.step-line {
+  width: 60px;
+  height: 2px;
+  background: #e2e8f0;
+  margin: 0 8px;
+  margin-bottom: 20px;
+  transition: background 0.25s ease;
+
+  &.done {
+    background: #22c55e;
+  }
+}
+
+// ── Step content ──────────────────────────────────────────────────────────────
+.step-content {
+  text-align: left;
+}
+
+// ── Field row (first name + surname side by side) ─────────────────────────────
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+// ── Fields ────────────────────────────────────────────────────────────────────
+.field {
+  margin-bottom: 16px;
+
+  label {
+    display: block;
+    margin-bottom: 6px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+
+    &.input-error {
+      border-color: #ef4444 !important;
+    }
+  }
+}
+
+.required {
+  color: #ef4444;
+  margin-left: 2px;
+}
+
+.field-error {
+  color: #ef4444;
+  font-size: 11px;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  i {
+    font-size: 11px;
+  }
+}
+
+// ── Phone with prefix ─────────────────────────────────────────────────────────
+.phone-input {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+
+  &:focus-within {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+  }
+}
+
+.phone-prefix {
+  padding: 0 10px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  border-right: 1px solid #d1d5db;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.phone-input input {
+  border: none !important;
+  border-radius: 0 !important;
+  flex: 1;
+  box-shadow: none !important;
+
+  &:focus {
+    box-shadow: none !important;
+    outline: none !important;
+  }
+}
+
+// ── Password ──────────────────────────────────────────────────────────────────
+:host ::ng-deep .p-password {
+  width: 100%;
+
+  input {
+    width: 100%;
+  }
+
+  &.input-error input {
+    border-color: #ef4444 !important;
+  }
+}
+
+// ── Password rules checklist ──────────────────────────────────────────────────
+.password-rules {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+}
+
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #94a3b8;
+  transition: color 0.2s;
+
+  i {
+    font-size: 13px;
+    color: #cbd5e1;
+    transition: color 0.2s;
+  }
+
+  // Rule met — turn green
+  &.met {
+    color: #16a34a;
+
+    i {
+      color: #16a34a;
+    }
+  }
+}
+
+// ── Buttons ───────────────────────────────────────────────────────────────────
+:host ::ng-deep .signup-btn {
+  width: 100%;
+}
+
+.button-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+
+  :host ::ng-deep .back-btn {
+    flex: 0 0 auto;
+    min-width: 100px;
+  }
+
+  :host ::ng-deep .signup-btn {
+    flex: 1;
+    margin-top: 0;
+  }
+}
+
+// ── Sign in link ──────────────────────────────────────────────────────────────
+.signin-link {
+  margin-top: 20px;
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+
+  a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 600;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// ── Mobile ────────────────────────────────────────────────────────────────────
+@media (max-width: 500px) {
+  .signup-card {
+    width: 100%;
+    border-radius: 12px;
+  }
+
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .password-rules {
+    grid-template-columns: 1fr;
+  }
+
+  .step-line {
+    width: 30px;
+  }
+}
