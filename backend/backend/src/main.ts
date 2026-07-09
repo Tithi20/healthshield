@@ -2,27 +2,29 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 
-
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Enable CORS so Angular (localhost:4200) can call NestJS (localhost:3000)
   app.enableCors({
-    origin: 'http://localhost:4200',
+    origin: [
+      'http://localhost:4200',
+      /\.vercel\.app$/,
+    ],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true,
   });
 
-  // Automatically validate all incoming request bodies using DTOs
   app.useGlobalPipes(
     new ValidationPipe({
-      whitelist: true, // strip unknown fields
+      whitelist: true,
       forbidNonWhitelisted: true,
-      transform: true, // auto-convert types
+      transform: true,
     }),
   );
 
-  await app.listen(3000);
-  console.log('✅ NestJS backend running on http://localhost:3000');
+  const port = process.env.PORT || 3000;
+  await app.listen(port);
+  console.log(`✅ NestJS backend running on port ${port}`);
 }
 bootstrap();
